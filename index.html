@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Journey Board — Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<style>
+:root {
+  --blue: #0029FF;
+  --card-w: 480px;
+  --card-h: 580px;
+  --card-radius: 30px;
+  --side-small: 132px;
+  --side-big: 392px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: center;
+}
+
+.canvas {
+  width: 1440px;
+  min-height: 1805px;
+  background: #fff;
+  position: relative;
+}
+
+/* header */
+.appbar {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  background: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand .logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.brand h1 {
+  margin: 0;
+  color: var(--blue);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.header-icons {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.icon-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.icon-circle img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.submit-task {
+  position: absolute;
+  top: 110px;
+  right: 120px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0,0,0,.12);
+}
+
+.page-heading {
+  margin-top: 97px;
+  margin-left: 180px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.desc-bar {
+  width: 1066px;
+  height: 135px;
+  background: #E9ECEF;
+  margin-left: 180px;
+  border-radius: 8px;
+  padding: 14px 20px;
+  color: #333;
+  margin-top: 8px;
+}
+
+.desc-bar strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+/* left side */
+.side {
+  position: absolute;
+  top: 120px;
+  height: 692px;
+  color: #fff;
+  overflow: hidden;
+  transition: width .28s ease;
+  z-index: 30;
+}
+
+.side.left {
+  left: 0;
+  width: var(--side-small);
+  border-radius: 0 12px 12px 0;
+  box-shadow: 2px 4px 18px rgba(0,0,0,.12);
+  background: #fff;
+}
+
+.side.left.big {
+  width: var(--side-big);
+}
+
+.side.left .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  cursor: pointer;
+  background: #fff;
+  color: #000;
+  border-radius: 0 8px 8px 0;
+}
+
+.side.left .body {
+  padding: 14px;
+  display: none;
+  color: #000;
+  background: #fff;
+}
+
+.side.left.big .body {
+  display: block;
+}
+
+/* right side */
+.side.right {
+  right: 0;
+  width: var(--side-small);
+  border-radius: 12px 0 0 12px;
+  background: #fff;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: -2px 4px 18px rgba(246,246,246,0.12);
+}
+
+.side.right.big {
+  width: var(--side-big);
+  writing-mode: horizontal-tb;
+  text-orientation: initial;
+}
+
+.side.right .head {
+  background: #fff;
+  padding: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  cursor: pointer;
+  color: #000;
+}
+
+.side.right .body {
+  padding: 14px;
+  display: none;
+  color: #000;
+}
+
+.side.right.big .body {
+  display: block;
+}
+
+/* cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--card-w));
+  grid-auto-rows: var(--card-h);
+  gap: 30px 40px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.card {
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  border: 1px solid rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-top {
+  height: 48px;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  border-radius: 22px 22px 0 0;
+}
+
+.card-body {
+  padding: 16px;
+  flex: 1;
+  overflow: auto;
+  font-size: 14px;
+  color: #333;
+}
+
+.video-placeholder {
+  width: 100%;
+  height: 300px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.video-placeholder img {
+  width: 100%;
+  height: 100%;
+  max-width: 450px;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.thread-area {
+  background: #fafafa;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e7e7e7;
+  margin-top: 10px;
+}
+
+.thread-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.thread-box {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 80px;
+  position: relative;
+}
+
+.badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  position: absolute;
+  top: -12px;
+  left: -12px;
+}
+
+.thread-box:nth-child(1) .badge {
+  background: #ff6b6b;
+}
+
+.thread-box:nth-child(2) .badge {
+  background: #1dd1a1;
+}
+
+.icon-bar {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 18px;
+  color: #555;
+  cursor: pointer;
+}
+
+.select-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  flex: 1;
+}
+
+.editor-mock {
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 10px;
+  min-height: 240px;
+  margin-top: 12px;
+}
+
+.collapsible {
+  background: #f2f2f2;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.collapsible + .collapsible-content {
+  display: none;
+  padding: 8px;
+  background: #fff;
+  border-radius: 6px;
+  margin-top: 6px;
+  border: 1px solid #eee;
+}
+
+.info-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* floating buttons */
+.fabs {
+  position: absolute;
+  right: 40px;
+  top: 1300px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 40;
+}
+
+.fab {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 32px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- Header -->
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo"><img src="download.png" style="width:34px;height:34px;border-radius:50%"></span>
+      <h1><strong style="color:black">DEEP</strong>THOUGHT</h1>
+    </div>
+    <div class="header-icons">
+      <div class="icon-circle"><i class="fa-solid fa-house"></i></div>
+      <div class="icon-circle"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <div class="icon-circle"><i class="fa-solid fa-bell"></i></div>
+      <div class="icon-circle"><img src="ashok.html.jpeg"></div>
+    </div>
+  </header>
+
+  <button class="submit-task">Send Task</button>
+
+  <div class="page-heading" id="taskTitle"></div>
+  <div class="desc-bar">
+    <strong>Learn about management</strong>
+    <div>As a project leader you help a project move through start, plan, work, check, control and finish.</div>
+  </div>
+
+  <!-- Side panels -->
+  <aside id="leftSide" class="side left">
+    <div class="head" id="leftHead"><span>Journey Board</span><span id="leftArrow">◀</span></div>
+    <div class="body"><p><strong>Learn about management</strong></p></div>
+  </aside>
+
+  <aside id="rightSide" class="side right">
+    <div class="head" id="rightHead"><span>✖</span></div>
+    <div class="body"><p><strong>Notice Board</strong></p><p>Important notes & news appear here.</p></div>
+  </aside>
+
+  <!-- Cards (dynamic) -->
+  <main class="cards-wrap">
+    <div class="cards-grid" id="cardsGrid"></div>
+  </main>
+
+  <!-- floating action -->
+  <div class="fabs">
+    <div class="fab">❓</div>
+    <div class="fab">👥</div>
+    <div class="fab">📅</div>
+  </div>
+
+</div>
+
+<script>
+// simple task data
+const task = {
+  taskID: "task1",
+  taskTitle: "Project Work",
+  assets: [
+    {
+      assetID: "asset1",
+      title: "Project Work Video",
+      type: "video",
+      description: "Story of goal, scope, clear steps — with careful plan.",
+      videoUrl: "f0ce9cbcd249ba0bf29d70044ae2a5bb2114b8ff.png"
+    },
+    {
+      assetID: "asset2",
+      title: "Build Threads",
+      type: "threadbuilder",
+      description: "Watch the video and write down key ideas while watching."
+    },
+    {
+      assetID: "asset3",
+      title: "Write Points",
+      type: "editor",
+      description: "Write a 300–400 word article from your notes. Share what you learned."
+    },
+    {
+      assetID: "asset4",
+      title: "4SA Way",
+      type: "collapsible",
+      description: "To learn more, read the 4SA Way: how to bring an idea to life."
+    }
+  ]
+};
+
+// renderers
+function renderVideo(asset) {
+  return `<div class="video-placeholder">
+    <a href="https://www.youtube.com/watch?v=VIDEO_ID" target="_blank">
+      <img src="${asset.videoUrl}" alt="Video Preview">
+    </a>
+  </div>`;
+}
+
+function renderThread(asset) {
+  return `<div class="thread-area">
+    <div style="display:flex;justify-content:space-between"><strong>Thread A</strong><span>▴</span></div>
+    <div class="thread-row">
+      <div class="thread-box"><div class="badge">1</div><label>Idea 1</label><input placeholder="Write here"/></div>
+      <div class="thread-box"><div class="badge">2</div><label>Idea 2</label><input placeholder="Write here"/></div>
+    </div>
+    <div class="icon-bar">
+      <i class="fa-regular fa-lightbulb"></i>
+      <i class="fa-regular fa-note-sticky"></i>
+      <i class="fa-solid fa-circle-question"></i>
+      <i class="fa-solid fa-download"></i>
+    </div>
+    <div class="select-row">
+      <select><option>Pick Topic</option><option>Research</option><option>Plan</option><option>Work</option></select>
+      <select><option>Pick Step</option><option>Step A</option><option>Step B</option><option>Step C</option></select>
+    </div>
+    <div style="margin-top:12px">
+      <label>Thread A Summary</label>
+      <textarea placeholder="Write here" style="width:100%;margin-top:6px;min-height:80px;border-radius:8px;border:1px solid #ccc;padding:8px"></textarea>
+    </div>
+  </div>`;
+}
+
+function renderEditor(asset) {
+  return `<div>
+    <label>Title</label>
+    <input type="text" placeholder="Title of article" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd"/>
+    <div class="editor-mock">
+      <div style="opacity:.6">Editor toolbar (mock)</div>
+      <div style="height:140px;margin-top:8px;background:#fafafa;border-radius:8px;border:1px dashed #eee"></div>
+    </div>
+  </div>`;
+}
+
+function renderCollapsible(asset) {
+  return `<div>
+    <div class="collapsible" onclick="toggleColl(this)">▾ Start</div>
+    <div class="collapsible-content">The 4SA Way: How to start an idea?</div>
+    <div class="collapsible" onclick="toggleColl(this)">▾ Thread A</div>
+    <div class="collapsible-content">How will you build your plan?</div>
+    <div class="collapsible" onclick="toggleColl(this)">Example</div>
+    <div class="collapsible-content">You have an idea: how will you move it forward?</div>
+  </div>`;
+}
+
+// main rendering
+document.getElementById("taskTitle").textContent = task.taskTitle;
+const grid = document.getElementById("cardsGrid");
+
+task.assets.forEach(asset => {
+  let content = "";
+  if (asset.type === "video") content = renderVideo(asset);
+  if (asset.type === "threadbuilder") content = renderThread(asset);
+  if (asset.type === "editor") content = renderEditor(asset);
+  if (asset.type === "collapsible") content = renderCollapsible(asset);
+
+  grid.insertAdjacentHTML("beforeend", `
+    <article class="card" id="${asset.assetID}">
+      <div class="card-top">
+        <div>${asset.title}</div>
+        <div class="info-circle">i</div>
+      </div>
+      <div class="card-body">
+        <div style="font-weight:700;margin-bottom:8px">About:</div>
+        <div style="color:#555;font-size:14px;line-height:1.4">${asset.description}</div>
+        ${content}
+      </div>
+    </article>`);
+});
+
+// collapsible toggle
+function toggleColl(el) {
+  const next = el.nextElementSibling;
+  if (next) next.style.display = next.style.display === "block" ? "none" : "block";
+}
+
+// side toggles
+document.getElementById("leftHead").onclick = () => {
+  leftSide.classList.toggle("big");
+  leftArrow.textContent = leftSide.classList.contains("big") ? "▶" : "◀";
+};
+
+document.getElementById("rightHead").onclick = () => {
+  rightSide.classList.toggle("big");
+};
+</script>
+</body>
+</html>
